@@ -94,3 +94,7 @@ red estaEmprestado(emprestimo(1, 10), 1) .
 --- Exclui o usuário da base cadastral após validar a ausência de empréstimos em aberto
 red removerUsuario(addUsuario(sistema(nenhumLivro, nenhumUsuario, nenhumEmprestimo), 10, "Thiago"), 10) .
 ```
+
+## 3a unidade.
+
+& "C:\Users\thiag\Downloads\maude+strat-20260828-windows\maude.exe"

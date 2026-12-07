@@ -1,0 +1,171 @@
+fmod BIBLIOTECA-INV1 is
+  protecting BIBLIOTECA .
+
+  op invContagem : Sistema -> Bool .
+  var CL : ConjuntoLivros .
+  var CU : ConjuntoUsuarios .
+  var CE : ConjuntoEmprestimos .
+
+  eq invContagem(sistema(CL, CU, CE))
+    = (contarLivros(CL) == (contarDisponiveis(CL) + contarEmprestimos(CE))) .
+endfm
+
+--- ==========================================================
+--- CASO BASE
+--- ==========================================================
+fmod INV1-BASE is
+  protecting BIBLIOTECA-INV1 .
+endfm
+
+set trace on .
+red invContagem(sistema(nenhumLivro, nenhumUsuario, nenhumEmprestimo)) .
+set trace off .
+
+--- ==========================================================
+--- PASSO INDUTIVO 1: addLivro
+--- ==========================================================
+fmod INV1-ADDLIVRO-NOVO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op T : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+  eq pertenceAcervo(CL, idL) = false .
+endfm
+
+red invContagem(addLivro(sistema(CL, CU, CE), idL, T)) .
+
+fmod INV1-ADDLIVRO-EXISTENTE is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op T : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+  eq pertenceAcervo(CL, idL) = true .
+endfm
+
+red invContagem(addLivro(sistema(CL, CU, CE), idL, T)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 2: addUsuario
+--- ==========================================================
+fmod INV1-ADDUSUARIO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idU : -> Nat .
+  op T : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+endfm
+
+red invContagem(addUsuario(sistema(CL, CU, CE), idU, T)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 3: emprestar (sucesso e falha)
+--- ==========================================================
+fmod INV1-EMPRESTAR-SUCESSO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+  ops titL nomeU : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+endfm
+
+red invContagem(emprestar(sistema(livro(idL, titL, disponivel) CL, usuario(idU, nomeU) CU, CE), idL, idU)) .
+
+fmod INV1-EMPRESTAR-FALHA is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+  eq emprestar(sistema(CL, CU, CE), idL, idU) = sistema(CL, CU, CE) .
+endfm
+
+red invContagem(emprestar(sistema(CL, CU, CE), idL, idU)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 4: devolver (sucesso e falha)
+--- ==========================================================
+fmod INV1-DEVOLVER-SUCESSO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+  op titL : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+endfm
+
+red invContagem(devolver(sistema(livro(idL, titL, emprestado) CL, CU, emprestimo(idL, idU) CE), idL, idU)) .
+
+fmod INV1-DEVOLVER-FALHA is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+  eq devolver(sistema(CL, CU, CE), idL, idU) = sistema(CL, CU, CE) .
+endfm
+
+red invContagem(devolver(sistema(CL, CU, CE), idL, idU)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 5: removerLivro (sucesso e falha)
+--- ==========================================================
+fmod INV1-REMOVERLIVRO-SUCESSO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op T : -> String .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+endfm
+
+red invContagem(removerLivro(sistema(livro(idL, T, disponivel) CL, CU, CE), idL)) .
+
+fmod INV1-REMOVERLIVRO-FALHA is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+  eq removerLivro(sistema(CL, CU, CE), idL) = sistema(CL, CU, CE) .
+endfm
+
+red invContagem(removerLivro(sistema(CL, CU, CE), idL)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 6: removerUsuario
+--- ==========================================================
+fmod INV1-REMOVERUSUARIO is
+  protecting BIBLIOTECA-INV1 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idU : -> Nat .
+
+  eq contarLivros(CL) = contarDisponiveis(CL) + contarEmprestimos(CE) .
+endfm
+
+red invContagem(removerUsuario(sistema(CL, CU, CE), idU)) .
