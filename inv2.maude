@@ -1,0 +1,173 @@
+fmod BIBLIOTECA-INV2 is
+  protecting BIBLIOTECA .
+
+  op idsLivrosUnicos : ConjuntoLivros -> Bool .
+  op idsUsuariosUnicos : ConjuntoUsuarios -> Bool .
+  op invUnicidade : Sistema -> Bool .
+
+  var L U : Nat .
+  var T : String .
+  var E : EstadoLivro .
+  var CL : ConjuntoLivros .
+  var CU : ConjuntoUsuarios .
+  var CE : ConjuntoEmprestimos .
+
+  eq idsLivrosUnicos(nenhumLivro) = true .
+  eq idsLivrosUnicos(livro(L, T, E) CL)
+    = (pertenceAcervo(CL, L) == false) and idsLivrosUnicos(CL) .
+
+  eq idsUsuariosUnicos(nenhumUsuario) = true .
+  eq idsUsuariosUnicos(usuario(U, T) CU)
+    = (existeUsuario(CU, U) == false) and idsUsuariosUnicos(CU) .
+
+  eq invUnicidade(sistema(CL, CU, CE))
+    = idsLivrosUnicos(CL) and idsUsuariosUnicos(CU) .
+endfm
+
+--- ==========================================================
+--- CASO BASE
+--- ==========================================================
+fmod INV2-BASE is
+  protecting BIBLIOTECA-INV2 .
+endfm
+
+set trace on .
+red invUnicidade(sistema(nenhumLivro, nenhumUsuario, nenhumEmprestimo)) .
+set trace off .
+
+--- ==========================================================
+--- PASSO INDUTIVO 1: addLivro (novo e existente)
+--- ==========================================================
+fmod INV2-ADDLIVRO-NOVO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op titL : -> String .
+
+  eq idsLivrosUnicos(CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq pertenceAcervo(CL, idL) = false .
+endfm
+
+red invUnicidade(addLivro(sistema(CL, CU, CE), idL, titL)) .
+
+fmod INV2-ADDLIVRO-EXISTENTE is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op titL : -> String .
+
+  eq idsLivrosUnicos(CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq pertenceAcervo(CL, idL) = true .
+endfm
+
+red invUnicidade(addLivro(sistema(CL, CU, CE), idL, titL)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 2: addUsuario (novo e existente)
+--- ==========================================================
+fmod INV2-ADDUSUARIO-NOVO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idU : -> Nat .
+  op nomeU : -> String .
+
+  eq idsLivrosUnicos(CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq existeUsuario(CU, idU) = false .
+endfm
+
+red invUnicidade(addUsuario(sistema(CL, CU, CE), idU, nomeU)) .
+
+fmod INV2-ADDUSUARIO-EXISTENTE is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idU : -> Nat .
+  op nomeU : -> String .
+
+  eq idsLivrosUnicos(CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq existeUsuario(CU, idU) = true .
+endfm
+
+red invUnicidade(addUsuario(sistema(CL, CU, CE), idU, nomeU)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 3: emprestar e devolver (mudanca de estado do livro)
+--- ==========================================================
+fmod INV2-EMPRESTAR-SUCESSO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+  ops titL nomeU : -> String .
+
+  --- Hipotese de inducao sobre o estado anterior
+  eq idsLivrosUnicos(livro(idL, titL, disponivel) CL) = true .
+  eq idsUsuariosUnicos(usuario(idU, nomeU) CU) = true .
+  --- Consequencia imediata da unicidade no estado anterior:
+  eq pertenceAcervo(CL, idL) = false .
+  eq idsLivrosUnicos(CL) = true .
+endfm
+
+red invUnicidade(emprestar(sistema(livro(idL, titL, disponivel) CL, usuario(idU, nomeU) CU, CE), idL, idU)) .
+
+fmod INV2-DEVOLVER-SUCESSO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  ops idL idU : -> Nat .
+  op titL : -> String .
+
+  eq idsLivrosUnicos(livro(idL, titL, emprestado) CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq pertenceAcervo(CL, idL) = false .
+  eq idsLivrosUnicos(CL) = true .
+endfm
+
+red invUnicidade(devolver(sistema(livro(idL, titL, emprestado) CL, CU, emprestimo(idL, idU) CE), idL, idU)) .
+
+--- ==========================================================
+--- PASSO INDUTIVO 4: removerLivro e removerUsuario
+--- ==========================================================
+fmod INV2-REMOVERLIVRO-SUCESSO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idL : -> Nat .
+  op titL : -> String .
+
+  eq idsLivrosUnicos(livro(idL, titL, disponivel) CL) = true .
+  eq idsUsuariosUnicos(CU) = true .
+  eq idsLivrosUnicos(CL) = true .
+endfm
+
+red invUnicidade(removerLivro(sistema(livro(idL, titL, disponivel) CL, CU, CE), idL)) .
+
+fmod INV2-REMOVERUSUARIO-SUCESSO is
+  protecting BIBLIOTECA-INV2 .
+  ops CL : -> ConjuntoLivros .
+  ops CU : -> ConjuntoUsuarios .
+  ops CE : -> ConjuntoEmprestimos .
+  op idU : -> Nat .
+  op nomeU : -> String .
+
+  eq idsLivrosUnicos(CL) = true .
+  eq idsUsuariosUnicos(usuario(idU, nomeU) CU) = true .
+  eq usuarioPossuiEmprestimo(sistema(CL, usuario(idU, nomeU) CU, CE), idU) = false .
+  eq idsUsuariosUnicos(CU) = true .
+endfm
+
+red invUnicidade(removerUsuario(sistema(CL, usuario(idU, nomeU) CU, CE), idU)) .
