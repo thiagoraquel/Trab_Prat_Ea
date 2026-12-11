@@ -45,6 +45,7 @@ fmod INV3-ADDLIVRO-NOVO is
   op titL : -> String .
 
   eq emprestimosValidos(CL, CE) = true .
+  eq emprestimosValidos(CL livro(idL, titL, disponivel), CE) = true .
   eq pertenceAcervo(CL, idL) = false .
 endfm
 

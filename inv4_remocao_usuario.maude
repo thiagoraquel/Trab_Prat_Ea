@@ -2,7 +2,7 @@ fmod BIBLIOTECA-INV4 is
   protecting BIBLIOTECA .
 
   op usuarioExisteEmConjunto : ConjuntoUsuarios Nat -> Bool .
-  op empréstimosComUsuarioValido : ConjuntoUsuarios ConjuntoEmprestimos -> Bool .
+  op emprestimosComUsuarioValido : ConjuntoUsuarios ConjuntoEmprestimos -> Bool .
   op invRemocaoUsuario : Sistema -> Bool .
 
   var L U : Nat .
@@ -14,12 +14,12 @@ fmod BIBLIOTECA-INV4 is
   eq usuarioExisteEmConjunto(usuario(U, T) CU, U) = true .
   eq usuarioExisteEmConjunto(CU, U) = false [owise] .
 
-  eq empréstimosComUsuarioValido(CU, nenhumEmprestimo) = true .
-  eq empréstimosComUsuarioValido(CU, emprestimo(L, U) CE)
-    = usuarioExisteEmConjunto(CU, U) and empréstimosComUsuarioValido(CU, CE) .
+  eq emprestimosComUsuarioValido(CU, nenhumEmprestimo) = true .
+  eq emprestimosComUsuarioValido(CU, emprestimo(L, U) CE)
+    = usuarioExisteEmConjunto(CU, U) and emprestimosComUsuarioValido(CU, CE) .
 
   eq invRemocaoUsuario(sistema(CL, CU, CE))
-    = empréstimosComUsuarioValido(CU, CE) .
+    = emprestimosComUsuarioValido(CU, CE) .
 endfm
 
 --- ==========================================================
@@ -44,7 +44,7 @@ fmod INV4-ADDLIVRO is
   op idL : -> Nat .
   op titL : -> String .
 
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
   eq pertenceAcervo(CL, idL) = false .
 endfm
 
@@ -58,7 +58,7 @@ fmod INV4-REMOVERLIVRO is
   op idL : -> Nat .
   op titL : -> String .
 
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
 endfm
 
 red invRemocaoUsuario(removerLivro(sistema(livro(idL, titL, disponivel) CL, CU, CE), idL)) .
@@ -74,7 +74,8 @@ fmod INV4-ADDUSUARIO is
   op idU : -> Nat .
   op nomeU : -> String .
 
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU usuario(idU, nomeU), CE) = true .
   eq existeUsuario(CU, idU) = false .
 endfm
 
@@ -91,8 +92,8 @@ fmod INV4-REMOVERUSUARIO-SEM-EMPRESTIMO is
   op idU : -> Nat .
   op nomeU : -> String .
 
-  eq empréstimosComUsuarioValido(usuario(idU, nomeU) CU, CE) = true .
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(usuario(idU, nomeU) CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
   eq usuarioPossuiEmprestimo(sistema(CL, usuario(idU, nomeU) CU, CE), idU) = false .
 endfm
 
@@ -105,7 +106,7 @@ fmod INV4-REMOVERUSUARIO-BLOQUEADO is
   ops CE : -> ConjuntoEmprestimos .
   op idU : -> Nat .
 
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
   eq removerUsuario(sistema(CL, CU, CE), idU) = sistema(CL, CU, CE) .
 endfm
 
@@ -122,7 +123,7 @@ fmod INV4-EMPRESTAR-SUCESSO is
   ops idL idU : -> Nat .
   ops titL nomeU : -> String .
 
-  eq empréstimosComUsuarioValido(usuario(idU, nomeU) CU, CE) = true .
+  eq emprestimosComUsuarioValido(usuario(idU, nomeU) CU, CE) = true .
 endfm
 
 red invRemocaoUsuario(emprestar(sistema(livro(idL, titL, disponivel) CL, usuario(idU, nomeU) CU, CE), idL, idU)) .
@@ -135,8 +136,8 @@ fmod INV4-DEVOLVER-SUCESSO is
   ops idL idU : -> Nat .
   op titL : -> String .
 
-  eq empréstimosComUsuarioValido(CU, emprestimo(idL, idU) CE) = true .
-  eq empréstimosComUsuarioValido(CU, CE) = true .
+  eq emprestimosComUsuarioValido(CU, emprestimo(idL, idU) CE) = true .
+  eq emprestimosComUsuarioValido(CU, CE) = true .
 endfm
 
 red invRemocaoUsuario(devolver(sistema(livro(idL, titL, emprestado) CL, CU, emprestimo(idL, idU) CE), idL, idU)) .
